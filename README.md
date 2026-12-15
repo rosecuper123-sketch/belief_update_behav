@@ -252,28 +252,3 @@ save([path '/data/' datafile '.mat'], "estimation","nores1","haveres1","totalSco
 
 ---
 
-## 9. ⚠️ 已知风险与待确认事项
-
-以下问题通过阅读源码发现，**建议在实际施测前逐条核实**：
-
-1. **四个正式程序中只有 `experiment1_A.m` 与当前 helper 函数签名一致**（截至 2026-09-18 核对）：
-   - `experiment1_A.m` 调用 `choosename(…,9 参)`、`response(…,7 参)`、`noresponse(…,5 参)`，与当前 `choosename.m` / `response.m` / `noresponse.m` 匹配；
-   - `experiment1_B.m` 传入 8 / 6 / 4 个参数，`experiment2_A.m`、`experiment2_B.m` 传入 7 / 5 / 3 个参数（对应 `第一印象程序/` 里的旧版 helper），与主目录当前 helper **不匹配**，直接运行会报参数个数错误。
-   - 若需按 B 组 / mac2 组施测，应先按 `experiment1_A.m` 的调用形式同步这三个文件（差分显示各版本间除概率参数外基本一致）。
-2. **`experiment1_B.m` 第 353 行传入未定义的 `selectedButton2`**（第二轮 `choosename` 的 `prevSelectedButton` 参数），运行到第二轮会报未定义变量；`experiment1_A.m` 传的是 `selectedButton1`，是正确的。
-3. **`selectedButton` 的赋值路径不统一**：`experiment1_A.m` 第二轮用 `selectedButton2`，但 `experiment1_B.m` 第 353 行把结果赋给了 `selectedButton`，导致后续使用不一致。
-4. **`experiment2_A.m` / `experiment2_B.m` 中选机器结果未接收**（`[namesleft] = choosename(...)`），若不修，机器图片不会被绘制、每轮机器"看起来"未变，实验观感与 mac1 组不一致。
-5. **代币数每轮重置为 100**，两轮 `totalScore` 不可相加；若方法学中表述为"全程 100 枚本金"，与程序实现不符。
-6. **区间估计在边界处被截断**，`range` 可能不再以点估计为中心，见 §5。
-7. **被试信息（性别/年龄/利手）只写入文件名**，不入 `.mat`；建议后续版本同时写入文件内容，避免文件名异常导致信息丢失。
-8. 无反馈阶段的 `noresponse` 不生成结果序列，因此**无法从无反馈试次反推真实概率**——这是设计意图，但意味着无反馈阶段的行为只能解释为"基于先验的倾向"。
-
----
-
-## 10. 变更记录
-
-| 日期 | 内容 |
-|---|---|
-| 2026-09-18 | 首版：依据当前源码整理范式结构、规则、数据格式与风险清单 |
-
-> 修改任一程序文件后，请同步更新本 README 的 §2 概率表、§3 流程图与 §9 风险清单。
